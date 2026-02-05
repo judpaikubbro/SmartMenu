@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Health Menu : คลังอาหารบำบัดโรค</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* --- CSS Styles --- */
+        :root {
+            --primary: #059669;
+            --primary-light: #d1fae5;
+            --primary-dark: #064e3b;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Sarabun', sans-serif; }
+        /* --- แก้ไขส่วน body เพื่อเพิ่มภาพพื้นหลัง --- */
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            margin: 0; 
+            padding-bottom: 60px; 
+            line-height: 1.6;
+            color: var(--text-main);
+
+            /* ใส่ภาพพื้นหลัง (Background Image) */
+            background-image: 
+                /* ชั้นที่ 1: สีขาวโปร่งแสง 90% ทับด้านบนเพื่อให้อ่านง่าย */
+                linear-gradient(rgba(243, 244, 246, 0.92), rgba(243, 244, 246, 0.795)),
+                /* ชั้นที่ 2: รูปภาพพื้นหลัง (ลายผักผลไม้ Healthy) */
+                url('images//61.jpg');
+            
+            background-size: cover;       /* ขยายรูปให้เต็มจอ */
+            background-position: center;  /* จัดรูปให้อยู่กึ่งกลาง */
+            background-attachment: fixed; /* ล็อกรูปให้อยู่กับที่เวลาเลื่อนหน้าจอ */
+            background-repeat: no-repeat; /* ห้ามปูกระเบื้องซ้ำ */
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: var(--shadow-sm);
+            padding: 15px 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        
+        .btn-bmi {
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 14px 35px;      /* เพิ่มขนาดปุ่ม (สูง/กว้าง) */
+            border-radius: 50px; 
+            font-weight: 700;        /* ตัวหนาขึ้น */
+            font-size: 1.2rem;       /* ตัวหนังสือใหญ่ขึ้น */
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+        }
+        .btn-bmi:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        /* --- แก้ไขส่วน Hero ให้ใหญ่และตัวหนังสือเด่นขึ้น --- */
+
+        .hero { 
+            text-align: center; 
+            padding: 100px 0 80px; /* เพิ่มพื้นที่ว่าง บน-ล่าง ให้กว้างขึ้น */
+        }
+
+        .hero h1 { 
+            font-size: 3.5rem;
+            color: #064e3b;
+            margin-bottom: 30px;    /* เพิ่มระยะห่างด้านล่าง จาก 20px เป็น 30px */
+            line-height: 1.4;       /* เพิ่มความสูงบรรทัด จาก 1.1 เป็น 1.4 (ให้อ่านง่ายขึ้น) */
+            font-weight: 800;
+            text-shadow: 3px 3px 0px rgba(255, 255, 255, 0.8);
+        }
+        .hero h1 span { 
+            color: var(--primary); 
+            text-shadow: 2px 2px 0px #ffffff; /* ใส่เงาให้ส่วนที่เป็นสีเขียวด้วย */
+        }
+
+        .hero p { 
+            color: #1f2937;         /* เปลี่ยนสีเป็นเทาเข้ม (เกือบดำ) ให้อ่านชัด */
+            font-size: 1.4rem;      /* ขยายขนาดคำบรรยาย */
+            max-width: 700px;       /* ขยายกรอบข้อความออก */
+            margin: 0 auto 40px; 
+            font-weight: 500;       /* เพิ่มความหนานิดนึง */
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.8); /* ใส่เงาบางๆ ช่วยให้อ่านง่าย */
+        }
+
+        /* --- แก้ไขช่องค้นหาให้ใหญ่ขึ้น --- */
+        .search-wrapper { 
+            position: relative; 
+            max-width: 700px; /* ขยายความกว้างรวมของช่องค้นหา */
+            margin: 0 auto; 
+        }
+
+        .search-wrapper input {
+            width: 100%; 
+            padding: 22px 30px 22px 65px; /* เพิ่มความสูง (Padding บนล่าง) */
+            border-radius: 60px; /* ปรับความโค้งให้รับกับขนาดใหม่ */
+            border: 2px solid transparent; 
+            background: white; 
+            font-size: 1.3rem; /* ขยายขนาดตัวหนังสือที่พิมพ์ */
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15); /* เพิ่มเงาให้ดูมีมิติขึ้น */
+            outline: none; 
+            transition: 0.3s;
+        }
+
+        .search-wrapper input::placeholder {
+            font-size: 1.2rem; /* ขยายขนาด Placeholder (ข้อความจางๆ) */
+        }
+
+        .search-wrapper input:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 5px var(--primary-light); 
+        }
+
+        .search-icon { 
+            position: absolute; 
+            left: 28px; /* ขยับไอคอนให้สมดุลกับ Padding ใหม่ */
+            top: 50%; 
+            transform: translateY(-50%); 
+            color: var(--primary); 
+            font-size: 1.8rem; /* ขยายขนาดไอคอนแว่นขยาย */
+        }
+
+        .filter-container { margin: 40px 0; }
+        /* --- แก้ไขระยะห่างระหว่างปุ่ม --- */
+        .filter-scroll {
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 15px;              /* เพิ่มระยะห่างจาก 10px เป็น 15px */
+            justify-content: center; 
+            padding: 30px 0;        /* เพิ่มพื้นที่บนล่างให้ไม่อึดอัด */
+        }
+        /* --- แก้ไขปุ่มเลือกโรคให้ใหญ่ขึ้น --- */
+        .chip {
+            padding: 14px 32px;     /* ขยายปุ่มให้ใหญ่ขึ้น (บนล่าง 14px, ซ้ายขวา 32px) */
+            background: white; 
+            border: 1px solid #e5e7eb;
+            border-radius: 50px; 
+            cursor: pointer; 
+            transition: all 0.2s;
+            display: flex; 
+            align-items: center; 
+            gap: 10px;              /* ขยับไอคอนให้ห่างจากตัวหนังสือ */
+            color: var(--text-light); 
+            font-weight: 600;       /* เพิ่มความหนาตัวหนังสือ */
+            font-size: 1.15rem;     /* ขยายขนาดฟอนต์ */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); /* ใส่เงาให้นูนสวย */
+        }
+        .chip:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+        .chip.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4); }
+
+        .disease-info {
+            background: white; border-radius: var(--radius-lg); padding: 35px;
+            margin-bottom: 40px; box-shadow: var(--shadow-sm); border-left: 8px solid var(--accent);
+            display: none; animation: slideDown 0.4s ease;
+        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .info-group h3 { font-size: 1.25rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .info-list { list-style: none; padding: 0; }
+        .info-list li { margin-bottom: 10px; padding-left: 24px; position: relative; font-size: 1rem; color: var(--text-main); }
+        .info-list li::before { font-family: "remixicon"; position: absolute; left: 0; top: 2px; font-size: 1.1rem; }
+        .info-list.good li::before { content: "\eb7b"; color: var(--primary); }
+        .info-list.bad li::before { content: "\eb99"; color: var(--danger); }
+        @media(max-width: 768px) { .info-grid { grid-template-columns: 1fr; gap: 25px; } }
+
+        .result-stats { color: var(--text-light); margin-bottom: 20px; font-size: 0.95rem; }
+        .menu-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                    gap: 30px;
+                    align-items: start;  /* <--- เพิ่มบรรทัดนี้ครับ! สำคัญมาก */
+        }
+
+        .menu-card {
+            background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden;
+            box-shadow: var(--shadow-sm); border: 1px solid #e5e7eb;
+            transition: all 0.3s ease; display: flex; flex-direction: column; position: relative;
+        }
+        .menu-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+
+        .card-image { position: relative; height: 200px; overflow: hidden; }
+        .card-image img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        .menu-card:hover .card-image img { transform: scale(1.1); }
+        
+        .badge-list { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+        .badge { background: rgba(0,0,0,0.7); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; backdrop-filter: blur(4px); display: flex; align-items: center; gap: 4px; }
+        .badge.sugar-free { background: #059669; }
+        .badge.low-sodium { background: #3b82f6; }
+
+        .card-content { padding: 24px; flex-grow: 1; display: flex; flex-direction: column; }
+        .tags-wrapper { margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag-pill { font-size: 0.75rem; padding: 4px 10px; background: #f3f4f6; color: var(--text-light); border-radius: 6px; font-weight: 600; }
+        .tag-pill.highlight { background: var(--primary-light); color: var(--primary-dark); }
+
+        .menu-title { font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; line-height: 1.3; }
+        .menu-desc { color: var(--text-light); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .details-box { background: #fafafa; border-top: 1px dashed #e5e7eb; padding: 0 24px 24px; display: none; margin-top: auto; }
+        .details-box.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .detail-row { margin-top: 20px; }
+        .detail-label { font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+        .detail-text { font-size: 0.95rem; color: #4b5563; line-height: 1.6; }
+
+        .action-area { padding: 0 24px 24px; margin-top: auto; }
+        .btn-expand {
+            width: 100%; padding: 12px; background: white; border: 1px solid #d1d5db;
+            color: var(--primary); font-weight: 600; border-radius: 10px; cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-expand:hover { background: #ecfdf5; border-color: var(--primary); }
+
+        footer { text-align: center; margin-top: 60px; padding: 40px 20px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 0.9rem; }
+
+        /* Modal BMI */
+        .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 420px; padding: 40px; border-radius: 24px; position: relative; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); animation: popIn 0.3s; }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .close-btn { position: absolute; top: 20px; right: 25px; font-size: 2rem; color: #9ca3af; cursor: pointer; line-height: 1; }
+        .close-btn:hover { color: var(--danger); }
+        .bmi-form { display: flex; gap: 15px; margin: 25px 0; }
+        .form-group { flex: 1; }
+        .form-group label { display: block; text-align: left; font-size: 0.9rem; margin-bottom: 8px; color: var(--text-light); }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 1.1rem; text-align: center; outline: none; }
+        .form-group input:focus { border-color: var(--primary); }
+        .btn-calc { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-calc:hover { background: var(--primary-dark); }
+        .bmi-result { margin-top: 25px; padding: 20px; background: #f8fafc; border-radius: 12px; display: none; }
+        .bmi-score { font-size: 3.5rem; font-weight: 800; line-height: 1; margin-bottom: 5px; }
+        .bmi-label { font-size: 1.2rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container nav-inner">
+            <div class="logo"><i class="ri-leaf-fill" style="color:var(--primary)"></i> SmartMenu</div>
+            <button class="btn-bmi" onclick="openModal()"><i class="ri-calculator-line"></i> <span>คำนวณ BMI</span></button>
+        </div>
+    </nav>
+
+    <header class="hero container">
+        <h1>กินอาหารถูกโรค<br><span>สุขภาพดีเริ่มต้นที่จานโปรด</span></h1>
+        <p>ค้นหาเมนูอาหารกว่า 60+ รายการ ที่ผ่านการคัดสรรวัตถุดิบและวิธีการปรุงเพื่อผู้ป่วยโรคเรื้อรังโดยเฉพาะ</p>
+        <div class="search-wrapper">
+            <i class="ri-search-2-line search-icon"></i>
+            <input type="text" id="searchInput" placeholder="พิมพ์ชื่อโรค หรือ วัตถุดิบ (เช่น ปลา, ผัก, ท้องผูก)..." autocomplete="off" onkeyup="filterMenu()">
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="filter-container">
+            <div class="filter-scroll" id="filterContainer"></div>
+        </div>
+        <div id="diseaseInfo" class="disease-info"></div>
+        <div id="resultStats" class="result-stats"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <footer>
+        <p><strong>ข้อควรระวังทางการแพทย์:</strong> ข้อมูลทั้งหมดในเว็บไซต์นี้เป็นเพียงคำแนะนำเบื้องต้น โปรดปรึกษาแพทย์สำหรับแผนการรักษาเฉพาะบุคคล</p>
+        <p style="margin-top:10px">© 2024 Smart Health Menu Project</p>
+    </footer>
+
+    <div class="modal-backdrop" id="bmiModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 style="color: var(--text-main); margin-bottom: 5px;">เช็กค่า BMI ⚖️</h2>
+            <div class="bmi-form">
+                <div class="form-group"><label>น้ำหนัก (kg)</label><input type="number" id="weight" placeholder="0"></div>
+                <div class="form-group"><label>ส่วนสูง (cm)</label><input type="number" id="height" placeholder="0"></div>
+            </div>
+            <button class="btn-calc" onclick="calculateBMI()">คำนวณผลลัพธ์</button>
+            <div id="bmiResult" class="bmi-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const diseases = [
+            { id: 'all', name: 'ดูทั้งหมด', icon: 'ri-apps-line' },
+            { id: 'dm', name: 'เบาหวาน', icon: 'ri-drop-line', dos: ['ข้าวไม่ขัดสี', 'ผักใบเขียว', 'ปลา/อกไก่', 'ผลไม้หวานน้อย'], donts: ['น้ำหวาน', 'เบเกอรี่', 'ผลไม้หวานจัด', 'เครื่องในสัตว์'] },
+            { id: 'obese', name: 'โรคอ้วน', icon: 'ri-scales-3-line', dos: ['อาหารต้ม/นึ่ง', 'ดื่มน้ำเปล่า', 'ผักสด', 'บุก/วุ้นเส้น'], donts: ['ของทอด', 'หนังไก่', 'กะทิ', 'แอลกอฮอล์'] },
+            { id: 'bp', name: 'ความดันสูง', icon: 'ri-heart-pulse-line', dos: ['กล้วย/ส้ม', 'ปลาทะเล', 'ธัญพืช', 'นมไขมันต่ำ'], donts: ['ของเค็ม/หมักดอง', 'บะหมี่ซอง', 'ซอสเค็ม', 'อาหารกระป๋อง'] },
+            { id: 'reflux', name: 'กรดไหลย้อน', icon: 'ri-fire-line', dos: ['ขิง', 'อาหารย่อยง่าย', 'กล้วยน้ำว้า', 'มื้อเย็นน้อย'], donts: ['รสเผ็ด/เปรี้ยว', 'ช็อกโกแลต/กาแฟ', 'ของทอด', 'กระเทียมสด'] },
+            { id: 'gastritis', name: 'โรคกระเพาะ', icon: 'ri-first-aid-kit-line', dos: ['อาหารรสอ่อน', 'กินตรงเวลา', 'ผักต้มเปื่อย', 'ปลา'], donts: ['พริก', 'น้ำอัดลม', 'ผลไม้เปรี้ยว', 'บุหรี่'] },
+            { id: 'thyroid', name: 'ไทรอยด์', icon: 'ri-contrast-drop-2-line', dos: ['(ไฮโป) ไอโอดีน', '(ไฮเปอร์) กะหล่ำสุก', 'ไข่ขาว', 'ข้าวซ้อมมือ'], donts: ['(ไฮเปอร์) อาหารทะเล', 'ชา/กาแฟเข้ม', 'แอลกอฮอล์', 'อาหารแปรรูป'] },
+            { id: 'kidney', name: 'โรคไต', icon: 'ri-water-flash-line', dos: ['ไข่ขาว', 'ปลาเนื้อขาว', 'ผักสีอ่อน', 'วุ้นเส้น'], donts: ['ไข่แดง', 'ผักเขียวเข้ม', 'ผลไม้สีเหลือง', 'ผงชูรส'] },
+            { id: 'gout', name: 'โรคเกาต์', icon: 'ri-footprint-line', dos: ['นมไขมันต่ำ', 'ผักส่วนใหญ่', 'น้ำเปล่า', 'วิตามินซี'], donts: ['เครื่องใน', 'สัตว์ปีก', 'ยอดผัก', 'กะปิ'] },
+            { id: 'constip', name: 'ท้องผูก', icon: 'ri-arrow-up-down-line', dos: ['มะละกอ/ลูกพรุน', 'ผักใบเขียว', 'โยเกิร์ต', 'น้ำเปล่า'], donts: ['ชา/กาแฟ', 'กล้วยดิบ', 'แป้งขัดขาว', 'เนื้อย่อยยาก'] }
+        ];
+
+        const menus = [
+            { id: 1, name: "ปลากะพงนึ่งซีอิ๊ว", disease: ["kidney", "reflux", "gastritis", "dm", "obese", "bp", "gout"], img: "images//1.jpg", ing: "ปลากะพง, ขิงซอย, ขึ้นฉ่าย, ซีอิ๊วขาว(ลดโซเดียม)", method: "นึ่งปลาไฟแรง 15 นาที ราดน้ำซีอิ๊วปรุงรสแล้วโรยผัก", benefit: "โปรตีนย่อยง่าย โอเมก้า 3 สูง เหมาะฟื้นฟูร่างกาย" },
+            { id: 2, name: "ข้าวต้มปลา (ซุปใส)", disease: ["gastritis", "reflux", "kidney", "bp", "gout"], img: "images//2.jpg", ing: "ข้าวสวย, เนื้อปลา, ขิง, ขึ้นฉ่าย", method: "ต้มน้ำซุป ลวกปลาใส่ โรยขิงและขึ้นฉ่าย", benefit: "ย่อยง่ายมาก ขิงช่วยขับลม ลดอาการท้องอืด" },
+            { id: 3, name: "ปลาซาบะย่างซีอิ๊ว", disease: ["bp", "dm", "thyroid", "obese"], img: "images//3.jpg", ing: "ปลาซาบะ, ซีอิ๊วลดเค็ม, ไชเท้าขูด", method: "ย่างปลาจนสุกหอม ทาซีอิ๊วบางๆ กินคู่ไชเท้าขูด", benefit: "โอเมก้า 3 สูงมาก ช่วยลดไขมันเลวและบำรุงหัวใจ" },
+            { id: 4, name: "สเต็กแซลมอนย่าง", disease: ["thyroid", "bp", "dm", "obese"], img: "images//4.jpg", ing: "แซลมอน, หน่อไม้ฝรั่ง, พริกไทยดำ", method: "ย่างปลาในกระทะเทฟลอน ไม่ใช้น้ำมัน", benefit: "มีไอโอดีนและไขมันดีสูง ช่วยระบบเผาผลาญ" },
+            { id: 5, name: "น้ำพริกปลาทู + ผักลวก", disease: ["obese", "dm", "constip", "thyroid"], img: "images//5.jpg", ing: "ปลาทูย่าง, พริก, หอมแดง, ผักลวกตามชอบ", method: "โขลกเนื้อปลาทูกับเครื่องสมุนไพร ปรุงรสเปรี้ยวเผ็ด", benefit: "แคลอรี่ต่ำ โปรตีนสูง ผักช่วยระบบขับถ่าย" },
+            { id: 6, name: "ปลาทูต้มส้ม", disease: ["obese", "dm", "bp", "constip"], img: "images//6.jpg", ing: "ปลาทูสด, ขิงซอย, น้ำมะขามเปียก", method: "ต้มน้ำสมุนไพร ใส่ปลา ปรุงรสด้วยมะขามเปียก", benefit: "ขิงขับลม มะขามเปียกช่วยระบายท้อง" },
+            { id: 7, name: "เมี่ยงปลาเผา", disease: ["dm", "obese", "constip", "bp"], img: "images//7.jpg", ing: "ปลาทับทิม, ผักกาดขาว/โหระพา, เส้นหมี่", method: "เผาปลาเกลือ ทานคู่ผักสดและน้ำจิ้ม", benefit: "ได้ทานผักปริมาณมาก ดีต่อลำไส้และลดน้ำหนัก" },
+            { id: 8, name: "ห่อหมกปลา (นึ่ง/ไม่กะทิ)", disease: ["dm", "gastritis", "kidney"], img: "images//8.jpg", ing: "เนื้อปลาขูด, พริกแกง, ใบยอ", method: "นึ่งเนื้อปลาผสมเครื่องแกงจนสุก", benefit: "โปรตีนสูง ย่อยง่าย สมุนไพรช่วยเจริญอาหาร" },
+            { id: 9, name: "ต้มยำปลานิลน้ำใส", disease: ["obese", "dm", "constip"], img: "images//9.jpg", ing: "เนื้อปลา, เห็ด, ตะไคร้, ใบมะกรูด", method: "ต้มสมุนไพร ปรุงรสเปรี้ยวเผ็ด ไม่ใส่กะทิ/นม", benefit: "ไขมันต่ำ สมุนไพรช่วยเผาผลาญและขับเหงื่อ" },
+            { id: 10, name: "ปูอัดสลัดโรล", disease: ["thyroid", "obese", "constip"], img: "images//10.jpg", ing: "ปูอัด, แป้งญวน, ผักสลัด", method: "ห่อผักและปูอัดด้วยแป้งบางๆ", benefit: "ทานง่าย แคลอรี่ต่ำ ได้ไอโอดีนจากปูอัด" },
+            { id: 11, name: "ไก่ต้มขมิ้น", disease: ["kidney", "gastritis", "dm", "obese"], img: "images//11.jpg", ing: "ไก่ลอกหนัง, ขมิ้น, ตะไคร้", method: "ต้มสมุนไพรจนหอม ใส่ไก่เคี่ยวเปื่อย", benefit: "ขมิ้นชันลดการอักเสบ ย่อยง่าย สบายท้อง" },
+            { id: 12, name: "อกไก่ย่างตะไคร้", disease: ["kidney", "dm", "obese", "bp"], img: "images//12.jpg", ing: "อกไก่, ตะไคร้ตำละเอียด, รากผักชี", method: "หมักไก่กับสมุนไพร ย่างไฟกลาง", benefit: "โปรตีนสูงไขมันต่ำ ตะไคร้ช่วยขับปัสสาวะอ่อนๆ" },
+            { id: 13, name: "ไข่ตุ๋นทรงเครื่อง", disease: ["gastritis", "reflux", "gout", "kidney", "dm"], img: "images//13.jpg", ing: "ไข่ไก่ (ไตใช้ไข่ขาว), แครอท, เห็ดหอม", method: "ผสมไข่กับน้ำ 1:2 นึ่งไฟอ่อน", benefit: "เนื้อเนียนนุ่ม ย่อยง่ายที่สุด เหมาะกับทุกวัย" },
+            { id: 14, name: "ข้าวผัดไข่", disease: ["kidney", "gout", "dm", "obese", "bp"], img: "images//14.jpg", ing: "ข้าวสวย, ไข่ขาว 3 ฟอง, ผักรวม", method: "ผัดไข่ให้สุกก่อนใส่ข้าว ปรุงรสจางๆ", benefit: "โปรตีนอัลบูมินสูง ดีต่อผู้ป่วยโรคไตและเกาต์" },
+            { id: 15, name: "ไข่ต้มซอสมะขาม", disease: ["gout", "kidney", "dm"], img: "images//15.jpg", ing: "ไข่ต้ม, น้ำมะขามเปียก, หอมแดงเจียว(น้อย)", method: "ใช้ไข่ต้มแทนไข่ทอด ราดซอสมะขาม", benefit: "ลดไขมันจากการทอด ได้โปรตีนเต็มๆ" },
+            { id: 16, name: "ซุปไก่มันฝรั่ง", disease: ["gastritis", "bp", "reflux"], img: "images//16.jpg", ing: "ปีกบนไก่/น่อง, มันฝรั่ง, หอมใหญ่, มะเขือเทศ", method: "เคี่ยวจนผักเปื่อย รสชาติหวานจากผัก", benefit: "โพแทสเซียมจากมันฝรั่งช่วยคุมความดัน" },
+            { id: 17, name: "ยำวุ้นเส้นอกไก่", disease: ["dm", "obese", "bp", "constip"], img: "images//17.jpg", ing: "วุ้นเส้น, อกไก่ลวก, มะนาว, พริก", method: "ลวกเส้นและไก่ ยำรสเปรี้ยวเผ็ดเค็มน้อย", benefit: "แคลอรี่ต่ำ เหมาะสำหรับคุมน้ำหนักและน้ำตาล" },
+            { id: 18, name: "ผัดผักกาดขาวอกไก่", disease: ["kidney", "dm", "gout", "obese"], img: "images//18.jpg", ing: "ผักกาดขาว, อกไก่, กระเทียม", method: "ผัดผักจนนิ่ม ปรุงรสด้วยซีอิ๊วเล็กน้อย", benefit: "ผักกาดขาวโพแทสเซียมต่ำ ไตทานได้ดี" },
+            { id: 19, name: "ขนมจีนน้ำยาป่าอกไก่", disease: ["obese", "dm", "bp"], img: "images//19.jpg", ing: "อกไก่ปั่นละเอียด, พริกแกงป่า, กระชาย", method: "ต้มน้ำยาป่าใช้เนื้อไก่แทนปลา ไม่ใส่กะทิ", benefit: "ไขมันต่ำมาก กระชายช่วยต้านการอักเสบ" },
+            { id: 20, name: "ไข่กระทะทรงเครื่อง", disease: ["dm", "gout", "thyroid"], img: "images//20.jpg", ing: "ไข่ไก่, อกไก่สับ, ต้นหอม", method: "ทอดไข่ดาวน้ำ ใส่เครื่องเคียง", benefit: "อาหารเช้าโปรตีนสูง อิ่มนาน ลดการกินจุกจิก" },
+            { id: 21, name: "แกงจืดตำลึงหมูสับ", disease: ["dm", "bp", "constip", "obese", "thyroid"], img: "images//21.jpg", ing: "ใบตำลึง, หมูสับ, เต้าหู้ไข่", method: "ต้มน้ำซุป ใส่หมู ใส่ตำลึงปิดท้าย", benefit: "ตำลึงช่วยลดระดับน้ำตาลในเลือดได้ดี" },
+            { id: 22, name: "ส้มตำไทย (หวานน้อย)", disease: ["constip", "dm", "obese", "thyroid"], img: "images//22.jpg", ing: "มะละกอ, มะเขือเทศ, ถั่วฝักยาว, มะนาว", method: "ตำรสเปรี้ยวหวาน ใช้น้ำตาลหญ้าหวาน", benefit: "มะละกอมีเอนไซม์ช่วยย่อย และกากใยสูง" },
+            { id: 23, name: "ผัดบวบใส่ไข่", disease: ["kidney", "reflux", "gastritis", "dm", "bp", "gout"], img: "images//23.jpg", ing: "บวบเหลี่ยม, ไข่ไก่, กระเทียม", method: "ผัดบวบกับน้ำเล็กน้อยให้สุกนิ่ม ใส่ไข่", benefit: "บวบมีฤทธิ์เย็น ย่อยง่าย โพแทสเซียมต่ำ" },
+            { id: 24, name: "แกงส้มผักรวม", disease: ["constip", "obese", "dm", "thyroid"], img: "images//24.jpg", ing: "พริกแกงส้ม, ผักกาดขาว, ถั่วฝักยาว, มะขามเปียก", method: "ละลายพริกแกง ต้มผัก ปรุงรสด้วยมะขาม", benefit: "มะขามเปียกเป็นยาระบายอ่อนๆ วิตามินซีสูง" },
+            { id: 25, name: "ผัดผักบุ้ง (น้ำมันน้อย)", disease: ["constip", "dm", "thyroid", "obese", "bp"], img: "images//25.jpg", ing: "ผักบุ้งจีน, กระเทียม, เต้าเจี้ยว", method: "ผัดไฟแรงเร็วๆ ใช้น้ำมันรำข้าวเล็กน้อย", benefit: "กากใยสูงมาก ช่วยกวาดลำไส้ บำรุงสายตา" },
+            { id: 26, name: "แตงกวาผัดไข่", disease: ["kidney", "gout", "bp", "dm"], img: "images//26.jpg", ing: "แตงกวา, ไข่ไก่, กระเทียม", method: "ผัดแตงกวาพอสุก ใส่ไข่", benefit: "แตงกวามีน้ำเยอะ ชุ่มคอ โพแทสเซียมต่ำ" },
+            { id: 27, name: "กะหล่ำปลีผัดน้ำปลา", disease: ["kidney", "gout", "dm", "thyroid"], img: "images//27.jpg", ing: "กะหล่ำปลี, กระเทียม, น้ำปลาลดโซเดียม", method: "ผัดไฟแรง เหยาะน้ำปลาขอบกระทะ", benefit: "กะหล่ำปลีเป็นผักสีขาว โพแทสเซียมต่ำ" },
+            { id: 28, name: "ซุปฟักทอง", disease: ["gastritis", "reflux", "dm"], img: "images//28.jpg", ing: "ฟักทอง, นมจืด, เกลือเล็กน้อย", method: "ต้มฟักทองจนเปื่อย ปั่นละเอียดผสมนม", benefit: "เบต้าแคโรทีนสูง เนื้อเนียนย่อยง่าย" },
+            { id: 29, name: "เต้าหู้ทรงเครื่อง", disease: ["gout", "kidney", "dm", "bp"], img: "images//29.jpg", ing: "เต้าหู้หลอด, แครอทเต๋า, ข้าวโพดอ่อน", method: "ทำน้ำราดใส่ผัก ราดบนเต้าหู้นึ่ง", benefit: "โปรตีนจากพืช ยูริกต่ำกว่าเนื้อสัตว์" },
+            { id: 30, name: "ลาบเห็ดรวม", disease: ["dm", "obese", "bp"], img: "images//30.jpg", ing: "เห็ด 3 อย่าง, ข้าวคั่ว, พริกป่น, มะนาว", method: "รวนเห็ดให้สุก ปรุงรสลาบ ใส่สมุนไพร", benefit: "ไม่มีไขมัน เห็ดช่วยกระตุ้นภูมิคุ้มกัน" },
+            { id: 31, name: "แกงเลียงกุ้งสด", disease: ["constip", "bp", "obese", "dm"], img: "images//31.jpg", ing: "บวบ, ฟักทอง, ใบแมงลัก, กุ้งแห้งป่น", method: "ตำเครื่องแกงพริกไทย ต้มใส่ผัก", benefit: "อุดมด้วยผักหลากสี พริกไทยช่วยขับลม" },
+            { id: 32, name: "ผัดถั่วงอกเต้าหู้", disease: ["gout", "dm", "obese", "constip"], img: "images//32.jpg", ing: "ถั่วงอก, เต้าหู้เหลือง, ต้นหอม", method: "ผัดไฟแรงเร็วๆ ให้ถั่วงอกยังกรอบ", benefit: "ถั่วงอกมีวิตามินซีสูง ราคาประหยัด" },
+            { id: 33, name: "ปอเปี๊ยะสดลุยสวน", disease: ["obese", "dm", "constip", "bp"], img: "images//33.jpg", ing: "แผ่นแป้งญวน, ผักสลัด, ใบโหระพา", method: "ห่อผักแน่นๆ ทานกับน้ำจิ้มรสแซ่บ", benefit: "เมนูยอดฮิตคนลดน้ำหนัก แป้งน้อย ผักเยอะ" },
+            { id: 34, name: "ผัดวุ้นเส้นใส่ไข่", disease: ["kidney", "gout", "dm"], img: "images//34.jpg", ing: "วุ้นเส้น, ไข่ไก่, ผักกาดขาว", method: "ผัดวุ้นเส้นจนนุ่ม ใส่ไข่และผัก", benefit: "วุ้นเส้นเป็นแป้งปลอดโปรตีน เหมาะกับโรคไต" },
+            { id: 35, name: "คะน้าฮ่องกงลวก", disease: ["constip", "thyroid", "gout", "dm"], img: "images//35.jpg", ing: "คะน้าฮ่องกง, น้ำมันหอย", method: "ลวกผักในน้ำเดือด ราดซอสเล็กน้อย", benefit: "แคลเซียมและไฟเบอร์สูงมาก" },
+            { id: 36, name: "ยำถั่วพู (กะทิธัญพืช)", disease: ["bp", "dm", "constip"], img: "images//36.jpg", ing: "ถั่วพู, กุ้ง, กะทิธัญพืช/นม", method: "ลวกถั่วพู ยำใส่นมแทนกะทิ", benefit: "ถั่วพูไฟเบอร์สูง ลดคอเลสเตอรอล" },
+            { id: 37, name: "กุ้งผัดบรอกโคลี", disease: ["thyroid", "dm", "constip", "obese"], img: "images//37.jpg", ing: "บรอกโคลี, กุ้ง, กระเทียม", method: "ผัดให้สุกทั่ว (คนเป็นไทรอยด์ต้องกินสุก)", benefit: "สารต้านอนุมูลอิสระสูง เสริมภูมิคุ้มกัน" },
+            { id: 38, name: "แกงเลียงเห็ดรวม", disease: ["constip", "gout", "obese"], img: "images//38.jpg", ing: "เห็ดรวม, บวบ, ใบแมงลัก", method: "แกงเลียงสูตรมังสวิรัติ ไม่ใส่เนื้อสัตว์", benefit: "เห็ดให้รสอุมามิธรรมชาติ แคลอรี่ต่ำ" },
+            { id: 39, name: "มะระผัดไข่", disease: ["dm", "bp", "obese"], img: "images//39.jpg", ing: "มะระจีน, ไข่ไก่, กระเทียม", method: "ผัดมะระให้สุกนุ่ม ใส่ไข่", benefit: "มะระมีสารชาแรนติน ช่วยลดน้ำตาลในเลือด" },
+            { id: 40, name: "ผักโขมอบชีส (Low Fat)", disease: ["thyroid", "obese"], img: "images//40.jpg", ing: "ผักโขม, ชีสไขมันต่ำ, นมจืด", method: "อบผักโขมกับนมและชีส", benefit: "แคลเซียมและธาตุเหล็กสูง" },
+            { id: 41, name: "ฟักทองผัดไข่", disease: ["gastritis", "dm", "kidney", "gout"], img: "images//41.jpg", ing: "ฟักทอง, ไข่ไก่, น้ำเปล่า", method: "ผัดฟักทองใส่น้ำอบให้นิ่ม ใส่ไข่", benefit: "วิตามินเอสูง บำรุงสายตาและเยื่อบุ" },
+            { id: 42, name: "โยเกิร์ตผลไม้รวม", disease: ["constip", "gout", "bp", "obese"], img: "images//42.jpg", ing: "โยเกิร์ตธรรมชาติ, กล้วย, มะละกอ, กราโนล่า", method: "จัดผลไม้บนโยเกิร์ต โรยธัญพืช", benefit: "โพรไบโอติกส์ช่วยลำไส้ ลดกรดยูริก" },
+            { id: 43, name: "กล้วยน้ำว้าต้ม", disease: ["reflux", "gastritis", "constip", "bp"], img: "images//43.jpg", ing: "กล้วยน้ำว้าห่าม", method: "ต้มกล้วยทั้งเปลือกในน้ำเดือด 15 นาที", benefit: "ยางกล้วยช่วยสมานแผลในกระเพาะ" },
+            { id: 44, name: "ปลานึ่งบ๊วย", disease: ["reflux", "gastritis", "dm", "obese", "kidney"], img: "images//44.jpg", ing: "เนื้อปลา, บ๊วยดอง, ขิงซอย, ขึ้นฉ่าย", method: "นึ่งปลาพร้อมเครื่องปรุงและบ๊วยจนสุก", benefit: "ย่อยง่าย บ๊วยช่วยปรับสมดุลในกระเพาะอาหาร" },
+            { id: 45, name: "สลัดผลไม้รวม", disease: ["bp", "constip", "gout", "obese"], img: "images//45.jpg", ing: "แก้วมังกร, ฝรั่ง, แอปเปิ้ล, โยเกิร์ต", method: "คลุกผลไม้กับน้ำสลัดโยเกิร์ต", benefit: "วิตามินรวม โพแทสเซียมช่วยคุมความดัน" },
+            { id: 46, name: "แซนด์วิชทูน่าโฮลวีต", disease: ["dm", "obese", "bp", "gout"], img: "images//46.jpg", ing: "ขนมปังโฮลวีต, ทูน่าในน้ำแร่, ผัก", method: "ทำแซนด์วิชทูน่าแบบง่ายๆ", benefit: "คาร์โบไฮเดรตเชิงซ้อน อิ่มนาน ไม่หิวบ่อย" },
+            { id: 47, name: "โจ๊กข้าวโอ๊ต", disease: ["constip", "dm", "obese", "gastritis"], img: "images//47.jpg", ing: "ข้าวโอ๊ต, หมูสับ, ขิง", method: "ต้มข้าวโอ๊ตจนเละเหมือนโจ๊ก", benefit: "เบต้ากลูแคนช่วยลดคอเลสเตอรอล" },
+            { id: 48, name: "แกงจืดไข่น้ำ", disease: ["gout", "bp", "reflux", "kidney", "obese"], img: "images//48.jpg", ing: "ไข่ไก่, ผักกาดขาว, หมูสับก้อน, กระเทียม", method: "เจียวไข่แล้วหั่นใส่ในน้ำซุป ต้มพร้อมผัก", benefit: "โปรตีนสูงจากไข่ ทำง่าย รสชาติกลมกล่อม" },
+            { id: 49, name: "สุกี้น้ำไก่ล้วน", disease: ["obese", "dm", "constip"], img: "images//49.jpg", ing: "ผักบุ้ง, ผักกาด, ไก่, วุ้นเส้น", method: "ต้มผักและเนื้อสัตว์ ใส่น้ำจิ้มน้อยๆ", benefit: "ปริมาณเยอะแต่แคลอรี่ต่ำ อิ่มจุกๆ" },
+            { id: 50, name: "ผัดพริกหยวกไก่", disease: ["dm", "constip", "obese", "bp"], img: "images//50.jpg", ing: "อกไก่, พริกหยวก, หอมใหญ่, กระเทียม", method: "ผัดอกไก่กับพริกหยวก ปรุงรสอ่อนๆ", benefit: "พริกหยวกช่วยระบบหมุนเวียนเลือด วิตามินสูง" },
+            { id: 51, name: "ต้มจืดเต้าหู้สาหร่าย", disease: ["bp", "dm", "constip", "gastritis"], img: "images//51.jpg", ing: "เต้าหู้ไข่, สาหร่าย, หมูสับ, ผักกาดขาว", method: "ต้มน้ำซุป ปั้นหมูใส่ ตามด้วยผักและสาหร่าย", benefit: "สาหร่ายมีใยอาหารสูงช่วยขับถ่าย ย่อยง่าย สบายท้อง" },
+            { id: 52, name: "ข้าวกล้องผัดธัญพืช", disease: ["constip", "dm", "bp", "obese"], img: "images//52.jpg", ing: "ข้าวกล้อง, ถั่วลันเตา, ข้าวโพด", method: "ผัดข้าวกับธัญพืชหลากหลาย", benefit: "ไฟเบอร์สูงมาก ช่วยระบบขับถ่าย" },
+            { id: 53, name: "แกงส้มมะละกอ (กุ้ง)", disease: ["constip", "reflux", "bp", "obese"], img: "images//53.jpg", ing: "มะละกอดิบ, พริกแกงส้ม, กุ้ง, น้ำมะขามเปียก", method: "ต้มน้ำแกงใส่มะละกอ ปรุงรสด้วยมะขาม", benefit: "มะละกอช่วยระบายท้อง ไม่มีกะทิ ไขมันต่ำ" },
+            { id: 54, name: "เกี๊ยวน้ำกุ้ง", disease: ["gastritis", "reflux", "kidney"], img: "images//54.jpg", ing: "แผ่นเกี๊ยว, กุ้งสับ, กวางตุ้ง", method: "ห่อเกี๊ยวต้มในน้ำซุปกระดูกหมู", benefit: "แป้งนุ่ม ย่อยง่าย รสชาติกลมกล่อม" },
+            { id: 55, name: "อะโวคาโดโทสต์", disease: ["dm", "bp", "obese"], img: "images//55.jpg", ing: "ขนมปังโฮลวีต, อะโวคาโด, ไข่ดาวน้ำ", method: "บดอะโวคาโดทาขนมปัง ท็อปด้วยไข่", benefit: "ไขมันดีสูง ช่วยลดไขมันเลวในเลือด" },
+            { id: 56, name: "ซุปไก่ใส่มันฝรั่ง", disease: ["reflux", "gastritis", "bp", "kidney"], img: "images//56.jpg", ing: "น่องไก่, มันฝรั่ง, มะเขือเทศ, ขึ้นฉ่าย", method: "ต้มซุปจนไก่เปื่อยและมันฝรั่งนิ่ม", benefit: "ซุปร้อนๆ คล่องคอ มันฝรั่งให้พลังงานย่อยง่าย" },
+            { id: 57, name: "ข้าวยำสมุนไพร", disease: ["constip", "dm", "obese"], img: "images//57.jpg", ing: "ข้าวกล้อง, ตะไคร้, ถั่วฝักยาว, มะพร้าวคั่ว", method: "คลุกข้าวกับผักสมุนไพรซอย", benefit: "สมุนไพรหลากหลาย ช่วยระบบย่อยและขับถ่าย" },
+            { id: 58, name: "ก๋วยเตี๋ยวลุยสวน", disease: ["obese", "dm", "bp"], img: "images//58.jpg", ing: "เส้นใหญ่, ผักกาดหอม, หมูสับ, เห็ด", method: "ห่อไส้ด้วยแป้ง นึ่งทานกับน้ำจิ้ม", benefit: "ลดแป้ง เพิ่มผัก อร่อยไม่อ้วน" },
+            { id: 59, name: "มันหวานนึ่ง", disease: ["constip", "bp", "gastritis"], img: "images//59.jpg", ing: "มันหวานญี่ปุ่น", method: "นึ่งทั้งเปลือกจนสุก", benefit: "คาร์บเชิงซ้อน ไฟเบอร์สูง" },
+            { id: 60, name: "ยำปลาทูสมุนไพร", disease: ["bp", "kidney", "gout", "dm"], img: "images//60.jpg", ing: "ปลาทูย่าง, ตะไคร้, หอมแดง, ผักชีฝรั่ง", method: "แกะเนื้อปลาทู ยำกับสมุนไพรซอย", benefit: "โอเมก้า 3 สูง สมุนไพรช่วยเจริญอาหาร" }
+        ];
+
+        let currentDisease = 'all';
+
+        window.onload = () => { renderFilters(); renderMenu(); };
+
+        function renderFilters() {
+            const container = document.getElementById('filterContainer');
+            let html = '';
+            diseases.forEach(d => {
+                const activeClass = d.id === 'all' ? 'active' : '';
+                html += `<div class="chip ${activeClass}" onclick="selectDisease('${d.id}', this)"><i class="${d.icon}"></i> ${d.name}</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function selectDisease(id, el) {
+            currentDisease = id;
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            updateDiseaseInfo(id);
+            renderMenu();
+        }
+
+        function updateDiseaseInfo(id) {
+            const panel = document.getElementById('diseaseInfo');
+            if (id === 'all') { panel.style.display = 'none'; return; }
+            const data = diseases.find(d => d.id === id);
+            panel.style.display = 'block';
+            const createList = (items, type) => items.map(i => `<li>${i}</li>`).join('');
+            panel.innerHTML = `<div style="text-align:center; margin-bottom:20px;"><h2 style="color:var(--primary); display:flex; align-items:center; justify-content:center; gap:10px;"><i class="${data.icon}" style="font-size:1.8rem;"></i> อาหารสำหรับผู้ป่วย${data.name}</h2></div><div class="info-grid"><div class="info-group"><h3 style="color:var(--primary)"><i class="ri-thumb-up-fill"></i> ควรรับประทาน</h3><ul class="info-list good">${createList(data.dos, 'good')}</ul></div><div class="info-group"><h3 style="color:var(--danger)"><i class="ri-thumb-down-fill"></i> ควรหลีกเลี่ยง</h3><ul class="info-list bad">${createList(data.donts, 'bad')}</ul></div></div>`;
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            const searchInput = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = menus.filter(item => {
+                const matchDisease = currentDisease === 'all' || item.disease.includes(currentDisease);
+                let matchSearch = true;
+                if (searchInput !== "") {
+                    const inName = item.name.toLowerCase().includes(searchInput);
+                    const inIng = item.ing.toLowerCase().includes(searchInput);
+                    const inDisease = item.disease.some(d => {
+                        const dObj = diseases.find(x => x.id === d);
+                        return dObj && dObj.name.toLowerCase().includes(searchInput);
+                    });
+                    matchSearch = inName || inIng || inDisease;
+                }
+                return matchDisease && matchSearch;
+            });
+
+            document.getElementById('resultStats').innerText = filtered.length > 0 ? `พบเมนูแนะนำ ${filtered.length} รายการ` : '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px; color: var(--text-light);"><i class="ri-emotion-sad-line" style="font-size: 4rem; color: #cbd5e1;"></i><h3 style="margin-top:20px">ไม่พบเมนูที่คุณค้นหา</h3><p>ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่ "ดูทั้งหมด"</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                let badges = '';
+                if(item.disease.includes('dm')) badges += `<span class="badge sugar-free"><i class="ri-drop-line"></i> น้ำตาลต่ำ</span>`;
+                if(item.disease.includes('bp') || item.disease.includes('kidney')) badges += `<span class="badge low-sodium"><i class="ri-heart-pulse-line"></i> โซเดียมต่ำ</span>`;
+                const tagsHTML = item.disease.slice(0, 3).map(d => {
+                    const dName = diseases.find(x => x.id === d)?.name;
+                    return `<span class="tag-pill ${d === currentDisease ? 'highlight' : ''}">${dName}</span>`;
+                }).join('');
+                const moreTags = item.disease.length > 3 ? `<span class="tag-pill">+${item.disease.length - 3}</span>` : '';
+
+                return `<article class="menu-card"><div class="card-image"><img src="${item.img}" alt="${item.name}" loading="lazy"><div class="badge-list">${badges}</div></div><div class="card-content"><div class="tags-wrapper">${tagsHTML} ${moreTags}</div><h3 class="menu-title">${item.name}</h3><p class="menu-desc">${item.method}</p><div class="details-box" id="detail-${item.id}"><div class="detail-row"><div class="detail-label"><i class="ri-basket-line" style="color:var(--accent)"></i> วัตถุดิบหลัก</div><div class="detail-text">${item.ing}</div></div><div class="detail-row"><div class="detail-label"><i class="ri-heart-add-fill" style="color:var(--danger)"></i> ประโยชน์ต่อสุขภาพ</div><div class="detail-text">${item.benefit}</div></div></div><div class="action-area"><button class="btn-expand" onclick="toggleDetails(${item.id}, this)">ดูรายละเอียด <i class="ri-arrow-down-s-line"></i></button></div></div></article>`;
+            }).join('');
+        }
+
+        function toggleDetails(id, btn) {
+            const box = document.getElementById(`detail-${id}`);
+            const isActive = box.classList.contains('active');
+            if (isActive) { box.classList.remove('active'); btn.innerHTML = `ดูรายละเอียด <i class="ri-arrow-down-s-line"></i>`; btn.style.backgroundColor = 'white'; } 
+            else { box.classList.add('active'); btn.innerHTML = `ซ่อนรายละเอียด <i class="ri-arrow-up-s-line"></i>`; btn.style.backgroundColor = '#ecfdf5'; }
+        }
+
+        function filterMenu() { renderMenu(); }
+
+        const modal = document.getElementById('bmiModal');
+        function openModal() { modal.style.display = 'flex'; }
+        function closeModal() { modal.style.display = 'none'; }
+        window.onclick = function(event) { if (event.target == modal) closeModal(); }
+
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const resultDiv = document.getElementById('bmiResult');
+            if (!weight || !height) { resultDiv.style.display = 'block'; resultDiv.innerHTML = '<p style="color:var(--danger)">กรุณากรอกข้อมูลให้ครบถ้วน</p>'; return; }
+            const h_meter = height / 100;
+            const bmi = (weight / (h_meter * h_meter)).toFixed(2);
+            let level = '', color = '';
+            if (bmi < 18.5) { level = 'น้ำหนักน้อย / ผอม'; color = '#3b82f6'; } else if (bmi < 23) { level = 'ปกติ (สมส่วน)'; color = '#10b981'; } else if (bmi < 25) { level = 'ท้วม / น้ำหนักเกิน'; color = '#f59e0b'; } else if (bmi < 30) { level = 'โรคอ้วน ระดับ 1'; color = '#ef4444'; } else { level = 'โรคอ้วน ระดับ 2 (อันตราย)'; color = '#b91c1c'; }
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<div class="bmi-score" style="color:${color}">${bmi}</div><div class="bmi-label" style="color:${color}">${level}</div><p style="margin-top:10px; font-size:0.9rem; color:var(--text-light)">*เกณฑ์สำหรับชาวเอเชีย*</p>`;
+        }
+    </script>
+</body>
+</html>
